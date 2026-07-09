@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotizador AFA</title>
+<meta name="theme-color" content="#1B120B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Questrial&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tinta:#E9EACF; --gris:#B7AD8E; --fondo:#1B120B; --panel:#291C11; --panel2:#3C2B1E; --linea:rgba(233,234,207,.12);
+    --coral:#D08A6E; --ambar:#D8D1A7; --violeta:#A9BC7C; --esmeralda:#A9BC7C; --celeste:#D8D1A7;
+    --gothic:'Century Gothic','CenturyGothic','AppleGothic','Questrial','Poppins',system-ui,sans-serif;
+    --radio:26px; --sombra:0 12px 32px rgba(0,0,0,.45);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--fondo);color:var(--tinta);font-family:var(--gothic);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .hoja{max-width:1080px;margin:0 auto;padding:26px 20px 70px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .top h1{font-size:clamp(24px,4vw,34px);font-weight:700}
+  .top h1 em{font-style:normal;color:var(--violeta)}
+  .btn{font-weight:700;font-size:13px;padding:10px 18px;border:none;border-radius:999px;cursor:pointer;
+    background:linear-gradient(90deg,var(--coral),var(--ambar));color:#1B120B;text-decoration:none;display:inline-block;transition:transform .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.alt{background:linear-gradient(90deg,var(--violeta),var(--celeste))}
+  .btn.ghost{background:var(--panel2);color:var(--tinta);border:1px solid var(--linea)}
+  :focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+
+  .card{background:var(--panel);border-radius:var(--radio);box-shadow:var(--sombra);padding:20px 22px;margin-bottom:16px}
+  .card h2{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-bottom:14px}
+  .fila{display:flex;gap:10px;flex-wrap:wrap}
+  input,select{font-family:var(--gothic);font-size:13px;padding:9px 12px;border-radius:10px;
+    border:1px solid var(--linea);background:var(--panel2);color:var(--tinta);min-width:0}
+  input::placeholder{color:#6f6a8c}
+  input:focus{border-color:var(--violeta);outline:none}
+  .fila input{flex:1 1 160px}
+  .fila .full{flex:1 1 100%}
+
+  .uf-pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--linea);
+    border-radius:999px;padding:6px 12px;font-size:12.5px}
+  .uf-pill b{color:var(--esmeralda)}
+  .uf-pill input{width:110px;padding:4px 8px;font-size:12.5px;border-radius:8px}
+
+  /* Partidas */
+  .partida{border:1px solid var(--linea);border-radius:14px;margin-bottom:14px;overflow:hidden}
+  .partida .cab{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--panel2)}
+  .partida .cab input{flex:1;font-weight:700;background:transparent;border:none;font-size:14px;color:var(--ambar)}
+  .partida .cab .subP{font-size:12.5px;color:var(--gris);white-space:nowrap}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);text-align:left;padding:8px 10px;border-bottom:1px solid var(--linea)}
+  td{padding:6px 8px;border-bottom:1px solid var(--linea);vertical-align:middle}
+  td input,td select{width:100%;padding:7px 9px;border-radius:8px}
+  .tItem{min-width:170px}
+  .tNum{width:86px}.tUni{width:86px}.tTot{width:120px;text-align:right;font-weight:600;white-space:nowrap}
+  .x{background:none;border:none;color:var(--coral);font-size:16px;cursor:pointer;padding:4px 8px;border-radius:8px}
+  .x:hover{background:rgba(255,122,107,.12)}
+  .addItem{margin:10px 14px 14px;font-size:12.5px;font-weight:600;color:var(--esmeralda);background:none;
+    border:1px dashed var(--esmeralda);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .addItem:hover{background:rgba(63,214,164,.1)}
+  .buscar{background:none;border:none;cursor:pointer;font-size:15px;padding:4px 6px;border-radius:8px}
+  .buscar:hover{background:rgba(92,196,242,.15)}
+
+  /* Totales */
+  .totales{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .tot{background:var(--panel2);border-radius:14px;padding:16px 18px;border-top:4px solid var(--acc,var(--violeta))}
+  .tot .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+  .tot .val{font-size:clamp(18px,2.6vw,26px);font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+  .tot .ufv{font-size:12px;color:var(--gris);margin-top:3px}
+  .tNeto{--acc:var(--celeste)}.tIva{--acc:var(--ambar)}.tTotal{--acc:var(--esmeralda)}
+  .tTotal .val{color:var(--esmeralda)}
+
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .nota{font-size:11.5px;color:var(--gris);margin-top:14px}
+  @media(max-width:700px){.totales{grid-template-columns:1fr}}
+
+  /* ---------- Hoja de impresión (estilo AFA blanco/negro) ---------- */
+  #printArea{display:none}
+  @media print{
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{display:block;position:absolute;inset:0;background:#fff;color:#111;
+      font-family:'Century Gothic',Calibri,Arial,sans-serif;padding:28px;font-size:12px}
+    #printArea h1{font-size:16px;letter-spacing:.06em;border:2px solid #111;padding:10px;text-align:center}
+    #printArea .meta{display:flex;justify-content:space-between;margin:14px 0;font-size:11px}
+    #printArea table{width:100%;border-collapse:collapse;margin-top:8px}
+    #printArea th{background:#111;color:#fff;padding:7px 8px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+    #printArea td{border:1px solid #999;padding:6px 8px;color:#111}
+    #printArea .pTit td{background:#e8e8e8;font-weight:700}
+    #printArea .r{text-align:right}
+    #printArea .grand td{background:#111;color:#fff;font-weight:700;font-size:13px}
+    #printArea footer{margin-top:24px;font-size:9.5px;color:#555;border-top:1px solid #999;padding-top:8px}
+  }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <div class="top">
+    <h1>🧮 Cotizador <em>AFA</em></h1>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span class="uf-pill">UF <b id="ufDia">—</b> <input id="ufManual" type="number" step="0.01" placeholder="editar UF" aria-label="UF manual"></span>
+      <a class="btn alt" href="index.html">← Briefing</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Datos del proyecto</h2>
+    <div class="fila">
+      <input class="full" id="pNombre" placeholder="Nombre del proyecto / obra">
+      <input id="pCliente" placeholder="Cliente">
+      <input id="pRut" placeholder="RUT">
+      <input id="pDir" placeholder="Dirección / comuna">
+      <input id="pFecha" type="date">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧱 Partidas e ítems</h2>
+    <div id="partidas"></div>
+    <button class="btn ghost" id="addPartida">+ Agregar partida</button>
+    <p class="nota">💡 El botón 🔍 de cada ítem abre la búsqueda del producto en MercadoLibre, Sodimac y Google Shopping para verificar el precio antes de fijarlo.</p>
+  </div>
+
+  <div class="card">
+    <h2>Σ Resumen</h2>
+    <div class="totales">
+      <div class="tot tNeto"><div class="lbl">Neto</div><div class="val" id="rNeto">$ 0</div><div class="ufv" id="rNetoUF">0 UF</div></div>
+      <div class="tot tIva"><div class="lbl">IVA 19%</div><div class="val" id="rIva">$ 0</div><div class="ufv" id="rIvaUF">0 UF</div></div>
+      <div class="tot tTotal"><div class="lbl">Total</div><div class="val" id="rTotal">$ 0</div><div class="ufv" id="rTotalUF">0 UF</div></div>
+    </div>
+    <div class="acciones">
+      <button class="btn" id="btnPDF">🖨️ Exportar PDF</button>
+      <button class="btn ghost" id="btnGuardar">💾 Guardar</button>
+      <button class="btn ghost" id="btnLimpiar">🗑️ Nueva cotización</button>
+    </div>
+    <p class="nota">La cotización se guarda en este dispositivo/navegador. El PDF sale en formato AFA blanco/negro listo para enviar al cliente.</p>
+  </div>
+
+</div>
+
+<!-- Hoja imprimible -->
+<div id="printArea"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fCLP = n => '$ ' + Math.round(n||0).toLocaleString('es-CL');
+const fUF  = n => (n||0).toLocaleString('es-CL',{maximumFractionDigits:2}) + ' UF';
+const UNIDADES = ['un','m²','ml','m³','kg','saco','plancha','rollo','caja','gl','día','HH'];
+let UF = 0;
+
+/* ---------- Estado ---------- */
+let estado = {
+  proyecto:{nombre:'',cliente:'',rut:'',dir:'',fecha:new Date().toISOString().slice(0,10)},
+  partidas:[
+    {nombre:'OBRA GRUESA', items:[{d:'',u:'un',q:1,p:0}]},
+    {nombre:'TERMINACIONES', items:[{d:'',u:'un',q:1,p:0}]}
+  ]
+};
+
+/* ---------- Persistencia (con try/catch: en la web guarda; en vistas restringidas degrada) ---------- */
+function guardar(){
+  try{ localStorage.setItem('cotizadorAFA', JSON.stringify(estado)); toast('Cotización guardada ✓'); }
+  catch(e){ toast('Guardado no disponible en esta vista'); }
+}
+function cargarGuardado(){
+  try{
+    const s = localStorage.getItem('cotizadorAFA');
+    if(s){ estado = JSON.parse(s); }
+  }catch(e){}
+}
+let toastT;
+function toast(msg){
+  clearTimeout(toastT);
+  let t = $('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast';
+    t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#262242;border:1px solid #a48bff;color:#f2effc;padding:10px 18px;border-radius:999px;font-family:inherit;font-size:13px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+    document.body.appendChild(t); }
+  t.textContent = msg; t.style.opacity=1;
+  toastT = setTimeout(()=>t.style.opacity=0, 2200);
+}
+
+/* ---------- UF del día ---------- */
+async function cargarUF(){
+  try{
+    const d = await (await fetch('https://mindicador.cl/api/uf')).json();
+    UF = d.serie[0].valor;
+  }catch(e){ UF = 0; }
+  $('ufDia').textContent = UF ? UF.toLocaleString('es-CL',{minimumFractionDigits:2}) : 'sin conexión';
+  $('ufManual').value = UF ? UF.toFixed(2) : '';
+  render();
+}
+$('ufManual').addEventListener('input', e=>{
+  const v = parseFloat(e.target.value);
+  if(v>0){ UF=v; $('ufDia').textContent=v.toLocaleString('es-CL',{minimumFractionDigits:2}); render(); }
+});
+
+/* ---------- Render ---------- */
+function render(){
+  // proyecto
+  const p = estado.proyecto;
+  $('pNombre').value=p.nombre; $('pCliente').value=p.cliente; $('pRut').value=p.rut;
+  $('pDir').value=p.dir; $('pFecha').value=p.fecha;
+
+  const cont = $('partidas'); cont.innerHTML='';
+  estado.partidas.forEach((pa,pi)=>{
+    const sub = pa.items.reduce((s,i)=>s+(i.q||0)*(i.p||0),0);
+    const div = document.createElement('div'); div.className='partida';
+    div.innerHTML = `
+      <div class="cab">
+        <input value="${esc(pa.nombre)}" data-pi="${pi}" class="nomP" aria-label="Nombre de la partida">
+        <span class="subP">${fCLP(sub)}${UF?' · '+fUF(sub/UF):''}</span>
+        <button class="x delP" data-pi="${pi}" title="Eliminar partida">✕</button>
+      </div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Detalle</th><th>Unidad</th><th>Cant.</th><th>P. unitario</th><th class="tTot">Total</th><th></th><th></th></tr></thead>
+        <tbody>
+        ${pa.items.map((it,ii)=>`
+          <tr>
+            <td class="tItem"><input value="${esc(it.d)}" placeholder="ej: Plancha yeso cartón 15mm" data-pi="${pi}" data-ii="${ii}" data-f="d"></td>
+            <td class="tUni"><select data-pi="${pi}" data-ii="${ii}" data-f="u">${UNIDADES.map(u=>`<option ${u===it.u?'selected':''}>${u}</option>`).join('')}</select></td>
+            <td class="tNum"><input type="number" min="0" step="0.01" value="${it.q}" data-pi="${pi}" data-ii="${ii}" data-f="q"></td>
+            <td class="tNum"><input type="number" min="0" step="1" value="${it.p}" data-pi="${pi}" data-ii="${ii}" data-f="p"></td>
+            <td class="tTot">${fCLP((it.q||0)*(it.p||0))}</td>
+            <td><button class="buscar" data-q="${esc(it.d)}" title="Buscar precio online">🔍</button></td>
+            <td><button class="x delI" data-pi="${pi}" data-ii="${ii}" title="Eliminar ítem">✕</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>
+      <button class="addItem" data-pi="${pi}">+ ítem</button>`;
+    cont.appendChild(div);
+  });
+
+  // totales
+  const neto = estado.partidas.reduce((s,pa)=>s+pa.items.reduce((x,i)=>x+(i.q||0)*(i.p||0),0),0);
+  const iva = neto*0.19, total = neto+iva;
+  $('rNeto').textContent=fCLP(neto); $('rIva').textContent=fCLP(iva); $('rTotal').textContent=fCLP(total);
+  $('rNetoUF').textContent = UF?fUF(neto/UF):'—';
+  $('rIvaUF').textContent = UF?fUF(iva/UF):'—';
+  $('rTotalUF').textContent = UF?fUF(total/UF):'—';
+}
+const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+/* ---------- Eventos delegados ---------- */
+document.addEventListener('input', e=>{
+  const el = e.target;
+  if(el.id==='pNombre')estado.proyecto.nombre=el.value;
+  if(el.id==='pCliente')estado.proyecto.cliente=el.value;
+  if(el.id==='pRut')estado.proyecto.rut=el.value;
+  if(el.id==='pDir')estado.proyecto.dir=el.value;
+  if(el.id==='pFecha')estado.proyecto.fecha=el.value;
+  if(el.classList.contains('nomP')){ estado.partidas[el.dataset.pi].nombre=el.value; }
+  if(el.dataset.f){
+    const it = estado.partidas[el.dataset.pi].items[el.dataset.ii];
+    it[el.dataset.f] = (el.dataset.f==='q'||el.dataset.f==='p') ? parseFloat(el.value)||0 : el.value;
+    if(el.dataset.f==='q'||el.dataset.f==='p') renderTotalesSuaves();
+  }
+});
+// re-render suave de totales sin perder foco
+function renderTotalesSuaves(){
+  const neto = estado.partidas.reduce((s,pa)=>s+pa.items.reduce((x,i)=>x+(i.q||0)*(i.p||0),0),0);
+  const iva=neto*0.19, total=neto+iva;
+  $('rNeto').textContent=fCLP(neto); $('rIva').textContent=fCLP(iva); $('rTotal').textContent=fCLP(total);
+  $('rNetoUF').textContent=UF?fUF(neto/UF):'—'; $('rIvaUF').textContent=UF?fUF(iva/UF):'—'; $('rTotalUF').textContent=UF?fUF(total/UF):'—';
+  document.querySelectorAll('.partida').forEach((div,pi)=>{
+    const pa=estado.partidas[pi]; if(!pa)return;
+    const sub=pa.items.reduce((s,i)=>s+(i.q||0)*(i.p||0),0);
+    div.querySelector('.subP').textContent = fCLP(sub)+(UF?' · '+fUF(sub/UF):'');
+    div.querySelectorAll('tbody tr').forEach((tr,ii)=>{
+      const it=pa.items[ii]; if(it) tr.querySelector('.tTot').textContent=fCLP((it.q||0)*(it.p||0));
+    });
+  });
+}
+document.addEventListener('change', e=>{ if(e.target.dataset.f) render(); });
+document.addEventListener('click', e=>{
+  const el = e.target;
+  if(el.id==='addPartida'){ estado.partidas.push({nombre:'NUEVA PARTIDA',items:[{d:'',u:'un',q:1,p:0}]}); render(); }
+  if(el.classList.contains('addItem')){ estado.partidas[el.dataset.pi].items.push({d:'',u:'un',q:1,p:0}); render(); }
+  if(el.classList.contains('delP')){ if(confirm('¿Eliminar esta partida completa?')){ estado.partidas.splice(el.dataset.pi,1); render(); } }
+  if(el.classList.contains('delI')){ estado.partidas[el.dataset.pi].items.splice(el.dataset.ii,1); render(); }
+  if(el.classList.contains('buscar')){
+    const q = el.dataset.q?.trim();
+    if(!q){ toast('Escribe el detalle del ítem antes de buscar'); return; }
+    window.open('https://listado.mercadolibre.cl/'+encodeURIComponent(q),'_blank');
+    window.open('https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q+' precio chile'),'_blank');
+  }
+  if(el.id==='btnGuardar') guardar();
+  if(el.id==='btnLimpiar'){
+    if(confirm('¿Borrar todo y empezar una nueva cotización?')){
+      estado={proyecto:{nombre:'',cliente:'',rut:'',dir:'',fecha:new Date().toISOString().slice(0,10)},
+        partidas:[{nombre:'OBRA GRUESA',items:[{d:'',u:'un',q:1,p:0}]}]};
+      try{localStorage.removeItem('cotizadorAFA')}catch(e){}
+      render();
+    }
+  }
+  if(el.id==='btnPDF') exportarPDF();
+});
+
+/* ---------- PDF (hoja AFA blanco/negro) ---------- */
+function exportarPDF(){
+  const p=estado.proyecto;
+  const neto = estado.partidas.reduce((s,pa)=>s+pa.items.reduce((x,i)=>x+(i.q||0)*(i.p||0),0),0);
+  const iva=neto*0.19, total=neto+iva;
+  const fecha = p.fecha ? new Date(p.fecha+'T12:00:00').toLocaleDateString('es-CL') : new Date().toLocaleDateString('es-CL');
+  let filas='';
+  estado.partidas.forEach((pa,pi)=>{
+    filas += `<tr class="pTit"><td colspan="5">${pi+1}. ${esc(pa.nombre)}</td></tr>`;
+    pa.items.filter(i=>i.d||i.p).forEach(i=>{
+      filas += `<tr><td>${esc(i.d)}</td><td>${i.u}</td><td class="r">${i.q}</td><td class="r">${fCLP(i.p)}</td><td class="r">${fCLP((i.q||0)*(i.p||0))}</td></tr>`;
+    });
+  });
+  $('printArea').innerHTML = `
+    <h1>ORDEN PRESUPUESTO Y COTIZACIÓN — AFA ARQUITECTURA</h1>
+    <div class="meta">
+      <div><b>Proyecto:</b> ${esc(p.nombre)||'—'}<br><b>Cliente:</b> ${esc(p.cliente)||'—'} · <b>RUT:</b> ${esc(p.rut)||'—'}<br><b>Dirección:</b> ${esc(p.dir)||'—'}</div>
+      <div style="text-align:right"><b>Fecha:</b> ${fecha}<br><b>UF del día:</b> ${UF?UF.toLocaleString('es-CL',{minimumFractionDigits:2}):'—'}<br>Arqtos. Manuela Altamirano · William Flores<br>INFO.AFA.ARQ@GMAIL.COM</div>
+    </div>
+    <table>
+      <tr><th>Detalle</th><th>Unidad</th><th>Cant.</th><th>P. Unitario</th><th>Total</th></tr>
+      ${filas}
+      <tr><td colspan="4" class="r"><b>NETO</b></td><td class="r"><b>${fCLP(neto)}</b>${UF?'<br><small>'+fUF(neto/UF)+'</small>':''}</td></tr>
+      <tr><td colspan="4" class="r">I.V.A. 19%</td><td class="r">${fCLP(iva)}</td></tr>
+      <tr class="grand"><td colspan="4" class="r">TOTAL</td><td class="r">${fCLP(total)}${UF?'<br><small>'+fUF(total/UF)+'</small>':''}</td></tr>
+    </table>
+    <footer>Validez de la oferta: 30 días · Precios referenciales sujetos a verificación con proveedor · Sociedad Comercializadora Hermosa Mente SpA</footer>`;
+  window.print();
+}
+
+/* ---------- Init ---------- */
+cargarGuardado();
+render();
+cargarUF();
+</script>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Briefing Diario</title>
+<meta name="theme-color" content="#1B120B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Questrial&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Paleta del usuario */
+    --crema:#E9EACF;     /* crema verdosa clara */
+    --arena:#D8D1A7;     /* arena / khaki */
+    --cafe:#3C2B1E;      /* café oscuro */
+    --espresso:#1B120B;  /* casi negro cálido */
+
+    --fondo:var(--espresso);
+    --panel:#291C11;
+    --panel2:#3C2B1E;
+    --linea:rgba(233,234,207,.10);
+    --tinta:var(--crema);
+    --gris:#B7AD8E;
+
+    --sube:#A9BC7C;      /* salvia (dentro de la familia crema) */
+    --baja:#D08A6E;      /* arcilla */
+
+    --gothic:'Century Gothic','CenturyGothic','AppleGothic','Questrial','Poppins',system-ui,sans-serif;
+    --r:26px;            /* radio iOS */
+    --sombra:0 12px 32px rgba(0,0,0,.45);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--fondo);color:var(--tinta);font-family:var(--gothic);line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding-bottom:110px}
+  a{color:inherit;text-decoration:none}
+  .hoja{max-width:640px;margin:0 auto;padding:18px 16px 20px}
+  @media(min-width:900px){.hoja{max-width:1020px}}
+
+  /* ---------- Cabecera estilo iOS large-title ---------- */
+  .cab{padding:14px 6px 4px}
+  .cab .fecha{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gris)}
+  .cab h1{font-size:clamp(30px,7vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+  .cab h1 b{color:var(--arena);cursor:pointer;border-bottom:2px dotted rgba(216,209,167,.4)}
+  .cab .estado{font-size:12px;color:var(--gris);margin-top:6px}
+
+  /* ---------- Tarjetas base ---------- */
+  .card{background:var(--panel);border-radius:var(--r);box-shadow:var(--sombra);
+    border:1px solid var(--linea);padding:20px;margin-top:16px;overflow:hidden}
+  .titSec{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .titSec h2{font-size:15px;font-weight:700;letter-spacing:.02em}
+  .titSec .mas{font-size:12.5px;font-weight:600;color:var(--arena)}
+
+  /* ---------- Clima ---------- */
+  .clima{background:linear-gradient(160deg,var(--cafe) 0%,var(--panel) 70%)}
+  .clima .arriba{display:flex;align-items:center;gap:16px}
+  .clima .icono{font-size:54px;line-height:1}
+  .clima .temp{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .clima .desc{font-size:14px;color:var(--gris);margin-top:2px}
+  .segmento{display:flex;background:rgba(0,0,0,.28);border-radius:999px;padding:4px;margin-top:16px}
+  .segmento button{flex:1;font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 6px;border:none;
+    border-radius:999px;background:transparent;color:var(--gris);cursor:pointer;transition:all .2s}
+  .segmento button.on{background:var(--crema);color:var(--espresso)}
+  .clima .chips{display:flex;justify-content:space-between;margin-top:16px;text-align:center}
+  .clima .chips div{flex:1}
+  .clima .chips .l{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris)}
+  .clima .chips .v{font-size:15px;font-weight:700;margin-top:3px}
+
+  /* ---------- Indicadores ---------- */
+  .indi{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media(min-width:900px){.indi{grid-template-columns:repeat(3,1fr)}}
+  .ind{background:var(--panel);border:1px solid var(--linea);border-radius:var(--r);
+    box-shadow:var(--sombra);padding:18px}
+  .ind:first-child{grid-column:1/-1}
+  @media(min-width:900px){.ind:first-child{grid-column:auto}}
+  .ind .l{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--arena)}
+  .ind .v{font-size:clamp(24px,5.4vw,30px);font-weight:700;letter-spacing:-.02em;margin-top:8px;
+    font-variant-numeric:tabular-nums}
+  .ind .s{font-size:12px;color:var(--gris);margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .delta{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .up{color:var(--espresso);background:var(--sube)} .down{color:var(--espresso);background:var(--baja)}
+  .skel{color:rgba(233,234,207,.25)}
+
+  /* ---------- Destacadas ---------- */
+  .dest{display:grid;gap:12px;margin-top:16px}
+  @media(min-width:900px){.dest{grid-template-columns:1fr 1fr}}
+  .destC{background:var(--panel);border:1px solid var(--linea);border-radius:var(--r);
+    box-shadow:var(--sombra);padding:20px;display:block;transition:transform .15s}
+  .destC:active{transform:scale(.98)}
+  .destC .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    background:var(--panel2);color:var(--arena);padding:5px 12px;border-radius:999px;margin-bottom:12px}
+  .destC .titular{font-size:16.5px;font-weight:700;line-height:1.35}
+  .destC .fuente{font-size:12px;color:var(--gris);margin-top:10px}
+
+  /* ---------- Mundial ---------- */
+  .partido{display:flex;align-items:center;gap:12px;padding:14px 4px;border-top:1px solid var(--linea)}
+  .partido:first-of-type{border-top:none}
+  .partido .cuando{min-width:64px;text-align:center;background:var(--panel2);border-radius:14px;padding:8px 6px}
+  .partido .cuando .d{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--arena)}
+  .partido .cuando .h{font-size:13px;font-weight:700;margin-top:1px}
+  .partido .eq{flex:1;min-width:0}
+  .partido .eq .vs{font-size:15px;font-weight:700}
+  .partido .eq .info{font-size:11.5px;color:var(--gris);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .partido .ronda{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--espresso);background:var(--arena);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .notaM{font-size:11px;color:var(--gris);margin-top:12px}
+
+  /* ---------- Noticias (lista agrupada iOS) ---------- */
+  .noticia{display:flex;gap:12px;align-items:flex-start;padding:14px 4px;border-top:1px solid var(--linea)}
+  .noticia:first-of-type{border-top:none}
+  .noticia .hora{font-size:11px;font-weight:700;color:var(--espresso);background:var(--crema);
+    border-radius:999px;padding:4px 10px;white-space:nowrap;margin-top:2px}
+  .noticia .titulo{font-size:14.5px;font-weight:600;line-height:1.4}
+  .noticia .fuente{font-size:11.5px;color:var(--gris);margin-top:3px}
+  .noticia .fl{color:var(--gris);margin-left:auto;align-self:center;font-size:16px}
+  .vacio{padding:14px 4px;font-size:13px;color:var(--gris)}
+  .vacio a{color:var(--arena);font-weight:700}
+
+  footer{max-width:640px;margin:22px auto 0;padding:0 20px;font-size:11px;color:var(--gris);text-align:center}
+  @media(min-width:900px){footer{max-width:1020px}}
+
+  /* ---------- Dock inferior estilo iPhone ---------- */
+  .dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    display:flex;gap:8px;background:rgba(41,28,17,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--linea);border-radius:999px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.55);z-index:50}
+  .dock a,.dock button{font-family:inherit;font-size:13px;font-weight:700;padding:11px 20px;border:none;
+    border-radius:999px;cursor:pointer;background:transparent;color:var(--crema);display:flex;align-items:center;gap:7px}
+  .dock .principal{background:var(--crema);color:var(--espresso)}
+  .dock a:active,.dock button:active{transform:scale(.95)}
+  :focus-visible{outline:3px solid var(--arena);outline-offset:2px}
+
+  /* ---------- Modal nombre ---------- */
+  .velo{position:fixed;inset:0;background:rgba(15,9,4,.72);backdrop-filter:blur(10px);
+    display:flex;align-items:flex-end;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+  .velo.on{opacity:1;pointer-events:auto}
+  .sheet{background:var(--panel);border-radius:30px 30px 0 0;padding:30px 24px calc(30px + env(safe-area-inset-bottom));
+    width:100%;max-width:640px;border-top:1px solid var(--linea);transform:translateY(30px);transition:transform .3s}
+  .velo.on .sheet{transform:none}
+  .sheet .asa{width:42px;height:5px;border-radius:99px;background:var(--panel2);margin:0 auto 22px}
+  .sheet h3{font-size:24px;font-weight:700;letter-spacing:-.01em}
+  .sheet p{font-size:14px;color:var(--gris);margin-top:6px}
+  .sheet input{width:100%;margin-top:18px;font-family:inherit;font-size:17px;font-weight:600;padding:15px 18px;
+    border-radius:18px;border:1px solid var(--linea);background:var(--panel2);color:var(--tinta)}
+  .sheet input::placeholder{color:#8a8067;font-weight:400}
+  .sheet button{width:100%;margin-top:14px;font-family:inherit;font-size:16px;font-weight:700;padding:15px;
+    border:none;border-radius:18px;background:var(--crema);color:var(--espresso);cursor:pointer}
+
+  @media (prefers-reduced-motion:no-preference){
+    .card,.ind,.destC{animation:pop .45s ease both}
+    @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  }
+</style>
+</head>
+<body>
+
+<div class="hoja">
+  <div class="cab">
+    <div class="fecha" id="fecha">—</div>
+    <h1 id="saludo">Buenos días</h1>
+    <div class="estado" id="estado">Cargando…</div>
+  </div>
+
+  <!-- Clima -->
+  <div class="card clima">
+    <div class="arriba">
+      <div class="icono" id="climaIcono">⛅</div>
+      <div>
+        <div class="temp" id="climaTemp"><span class="skel">--°</span></div>
+        <div class="desc" id="climaDesc">—</div>
+      </div>
+    </div>
+    <div class="segmento" id="ciudades" role="tablist">
+      <button class="on" data-c="-33.437,-70.616" role="tab">Santiago</button>
+      <button data-c="-33.024,-71.552" role="tab">Viña del Mar</button>
+      <button data-c="-33.047,-71.612" role="tab">Valparaíso</button>
+    </div>
+    <div class="chips">
+      <div><div class="l">Mín</div><div class="v" id="climaMin">--°</div></div>
+      <div><div class="l">Máx</div><div class="v" id="climaMax">--°</div></div>
+      <div><div class="l">Lluvia</div><div class="v" id="climaLluvia">--%</div></div>
+      <div><div class="l">Viento</div><div class="v" id="climaViento">--</div></div>
+    </div>
+  </div>
+
+  <!-- Indicadores -->
+  <div class="indi">
+    <div class="ind"><div class="l">UF del día</div><div class="v" id="ufValor"><span class="skel">$ --</span></div>
+      <div class="s">CLP <span class="delta" id="ufDelta"></span></div></div>
+    <div class="ind"><div class="l">Dólar</div><div class="v" id="usdValor"><span class="skel">$ --</span></div>
+      <div class="s">CLP <span class="delta" id="usdDelta"></span></div></div>
+    <div class="ind"><div class="l">Bitcoin</div><div class="v" id="btcValor"><span class="skel">US$ --</span></div>
+      <div class="s"><span id="btcClp">≈ $ -- CLP</span> <span class="delta" id="btcDelta"></span></div></div>
+  </div>
+
+  <!-- Destacadas -->
+  <div class="dest">
+    <a class="destC" id="cardNacional" href="#" target="_blank" rel="noopener">
+      <span class="tag">🇨🇱 Nacional</span>
+      <div class="titular" id="nacionalTitular">Cargando titular…</div>
+      <div class="fuente" id="nacionalFuente">—</div>
+    </a>
+    <a class="destC" id="cardInternacional" href="#" target="_blank" rel="noopener">
+      <span class="tag">🌍 Internacional</span>
+      <div class="titular" id="intTitular">Cargando titular…</div>
+      <div class="fuente" id="intFuente">—</div>
+    </a>
+  </div>
+
+  <!-- Mundial -->
+  <div class="card">
+    <div class="titSec">
+      <h2>⚽ Mundial 2026</h2>
+      <span class="mas" id="mundialInfo">Hora de Chile</span>
+    </div>
+    <div id="listaPartidos"><div class="vacio">Cargando fixture…</div></div>
+    <div class="notaM" id="mundialNota"></div>
+  </div>
+
+  <!-- Noticias -->
+  <div class="card">
+    <div class="titSec">
+      <h2>📰 Titulares · Chile</h2>
+      <a class="mas" href="https://news.google.com/home?hl=es-419&gl=CL&ceid=CL:es-419" target="_blank" rel="noopener">Ver más</a>
+    </div>
+    <div id="listaNoticias"><div class="vacio">Cargando titulares…</div></div>
+  </div>
+
+  <footer>mindicador.cl · Open-Meteo · Google News · AFA Arquitectura — Hermosa Mente SpA</footer>
+</div>
+
+<!-- Dock -->
+<nav class="dock">
+  <button class="principal" id="refrescar">↻ Actualizar</button>
+  <a href="cotizador.html">🧮 Cotizador</a>
+</nav>
+
+<!-- Modal nombre -->
+<div class="velo" id="velo">
+  <div class="sheet">
+    <div class="asa"></div>
+    <h3>👋 Hola</h3>
+    <p>¿Cómo te llamas? Personalizaré tu briefing de cada mañana.</p>
+    <input id="inNombre" placeholder="Tu nombre" autocomplete="given-name" maxlength="24">
+    <button id="btnNombre">Comenzar</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fCLP  = n => '$ ' + Math.round(n).toLocaleString('es-CL');
+const fCLP2 = n => '$ ' + n.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fUSD  = n => 'US$ ' + Math.round(n).toLocaleString('es-CL');
+
+/* ---------- Nombre del usuario ---------- */
+let NOMBRE = '';
+function leerNombre(){ try{ return localStorage.getItem('nombreAFA')||''; }catch(e){ return ''; } }
+function grabarNombre(n){ try{ localStorage.setItem('nombreAFA',n); }catch(e){} }
+function pedirNombre(){
+  $('velo').classList.add('on');
+  setTimeout(()=>$('inNombre').focus(),300);
+}
+function confirmarNombre(){
+  const n = $('inNombre').value.trim();
+  if(!n) return;
+  NOMBRE = n; grabarNombre(n);
+  $('velo').classList.remove('on');
+  reloj();
+}
+$('btnNombre').addEventListener('click', confirmarNombre);
+$('inNombre').addEventListener('keydown', e=>{ if(e.key==='Enter') confirmarNombre(); });
+
+function reloj(){
+  const now = new Date();
+  const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  $('fecha').textContent = dias[now.getDay()]+' '+now.getDate()+' de '+meses[now.getMonth()];
+  const h = now.getHours();
+  const saludo = h<12 ? 'Buenos días' : h<20 ? 'Buenas tardes' : 'Buenas noches';
+  $('saludo').innerHTML = saludo + (NOMBRE ? ', <b id="nomb" title="Cambiar nombre">'+NOMBRE.replace(/</g,'&lt;')+'</b>' : '');
+  const nb = $('nomb');
+  if(nb) nb.onclick = ()=>{ $('inNombre').value=NOMBRE; pedirNombre(); };
+}
+
+/* ---------- Fetch con cadena de proxies CORS (arregla destacadas) ---------- */
+const PROXIES = [
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
+  u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u)
+];
+async function fetchTexto(url, directo=false){
+  if(directo){
+    try{ const r = await fetch(url); if(r.ok) return await r.text(); }catch(e){}
+  }
+  for(const p of PROXIES){
+    try{
+      const r = await fetch(p(url), {cache:'no-store'});
+      if(r.ok){ const t = await r.text(); if(t && t.length>50) return t; }
+    }catch(e){}
+  }
+  throw new Error('sin proxy disponible');
+}
+function parsearRSS(txt){
+  const xml = new DOMParser().parseFromString(txt,'text/xml');
+  return [...xml.querySelectorAll('item')].map(it=>({
+    t: it.querySelector('title')?.textContent ?? '',
+    l: it.querySelector('link')?.textContent ?? '#',
+    f: it.querySelector('source')?.textContent ?? '',
+    p: it.querySelector('pubDate')?.textContent ?? ''
+  }));
+}
+const horaDe = p => p ? new Date(p).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}) : '·';
+
+/* ---------- Indicadores ---------- */
+function ponerDelta(el, actual, anterior){
+  if(!el || !anterior){ if(el){el.textContent='';el.className='delta';} return; }
+  const d = ((actual-anterior)/anterior)*100;
+  el.textContent = (d>=0?'▲ +':'▼ ') + d.toFixed(2).replace('.',',') + '%';
+  el.className = 'delta ' + (d>=0?'up':'down');
+}
+async function cargarIndicadores(){
+  try{
+    const [uf, usd, btc] = await Promise.all([
+      fetch('https://mindicador.cl/api/uf').then(r=>r.json()),
+      fetch('https://mindicador.cl/api/dolar').then(r=>r.json()),
+      fetch('https://mindicador.cl/api/bitcoin').then(r=>r.json())
+    ]);
+    const u0=uf.serie[0]; $('ufValor').textContent = fCLP2(u0.valor);
+    ponerDelta($('ufDelta'), u0.valor, uf.serie[1]?.valor);
+    const d0=usd.serie[0]; $('usdValor').textContent = fCLP(d0.valor);
+    ponerDelta($('usdDelta'), d0.valor, usd.serie[1]?.valor);
+    const b0=btc.serie[0]; $('btcValor').textContent = fUSD(b0.valor);
+    $('btcClp').textContent = '≈ ' + fCLP(b0.valor*d0.valor) + ' CLP';
+    ponerDelta($('btcDelta'), b0.valor, btc.serie[1]?.valor);
+    return true;
+  }catch(e){
+    ['ufValor','usdValor','btcValor'].forEach(id=>$(id).textContent='—');
+    return false;
+  }
+}
+
+/* ---------- Clima ---------- */
+const iconoWMO = c => c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
+const descWMO  = c => c===0?'Despejado':c<=2?'Parcialmente nublado':c===3?'Nublado':c<=48?'Neblina':c<=57?'Llovizna':c<=67?'Lluvia':c<=77?'Nieve':c<=82?'Chubascos':c<=86?'Nieve':'Tormenta';
+let COORD = '-33.437,-70.616';
+async function cargarClima(){
+  const [lat,lon] = COORD.split(',');
+  try{
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
+      `&current=temperature_2m,weather_code,wind_speed_10m`+
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSantiago`;
+    const d = await (await fetch(url)).json();
+    $('climaTemp').textContent = Math.round(d.current.temperature_2m)+'°';
+    $('climaIcono').textContent = iconoWMO(d.current.weather_code);
+    $('climaDesc').textContent = descWMO(d.current.weather_code);
+    $('climaMin').textContent = Math.round(d.daily.temperature_2m_min[0])+'°';
+    $('climaMax').textContent = Math.round(d.daily.temperature_2m_max[0])+'°';
+    $('climaLluvia').textContent = (d.daily.precipitation_probability_max[0]??0)+'%';
+    $('climaViento').textContent = Math.round(d.current.wind_speed_10m)+' km/h';
+    return true;
+  }catch(e){ $('climaDesc').textContent='sin conexión'; return false; }
+}
+$('ciudades').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  [...$('ciudades').children].forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); COORD = b.dataset.c; cargarClima();
+});
+
+/* ---------- Noticias ---------- */
+const FEED_CL  = 'https://news.google.com/rss?hl=es-419&gl=CL&ceid=CL:es-419';
+const FEED_INT = 'https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=CL&ceid=CL:es-419';
+const FEED_ALT = 'https://www.cooperativa.cl/noticias/site/tax/port/all/rss_3_.xml';
+
+async function cargarNoticias(){
+  const cont = $('listaNoticias');
+  let okNac=false, okInt=false;
+  try{
+    let items = parsearRSS(await fetchTexto(FEED_CL));
+    if(!items.length) items = parsearRSS(await fetchTexto(FEED_ALT));
+    if(items.length){
+      const top = items[0];
+      $('cardNacional').href = top.l;
+      $('nacionalTitular').textContent = top.t;
+      $('nacionalFuente').textContent = (top.f||'Google News') + ' · ' + horaDe(top.p);
+      cont.innerHTML = items.slice(1,7).map(it=>`
+        <a class="noticia" href="${it.l}" target="_blank" rel="noopener">
+          <span class="hora">${horaDe(it.p)}</span>
+          <span><span class="titulo">${it.t}</span><br><span class="fuente">${it.f||'Google News'}</span></span>
+          <span class="fl">›</span></a>`).join('');
+      okNac = true;
+    }
+  }catch(e){}
+  if(!okNac){
+    $('nacionalTitular').textContent = 'Sin conexión a titulares — toca para abrir Google News';
+    $('cardNacional').href = 'https://news.google.com/home?hl=es-419&gl=CL&ceid=CL:es-419';
+    cont.innerHTML = '<div class="vacio">No se pudieron cargar titulares ahora. <a href="https://news.google.com/home?hl=es-419&gl=CL&ceid=CL:es-419" target="_blank" rel="noopener">Abrir Google News →</a></div>';
+  }
+  try{
+    const items = parsearRSS(await fetchTexto(FEED_INT));
+    if(items.length){
+      const top = items[0];
+      $('cardInternacional').href = top.l;
+      $('intTitular').textContent = top.t;
+      $('intFuente').textContent = (top.f||'Google News Mundo') + ' · ' + horaDe(top.p);
+      okInt = true;
+    }
+  }catch(e){}
+  if(!okInt){
+    $('intTitular').textContent = 'Sin conexión — toca para abrir noticias del mundo';
+    $('cardInternacional').href = 'https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx1YlY4U0FtVnpHZ0pEVENnQVAB?hl=es-419&gl=CL&ceid=CL:es-419';
+  }
+  return okNac && okInt;
+}
+
+/* ---------- Mundial 2026 ---------- */
+/* Fixture real vigente (actualizado 08-07-2026, hora de Chile) — respaldo si la API falla */
+const FIXTURE_ACTUAL = [
+  {r:'Cuartos', a:'Francia', b:'Marruecos', dia:'JUE 9', hora:'16:00', est:'Gillette Stadium, Boston'},
+  {r:'Cuartos', a:'España', b:'Bélgica', dia:'VIE 10', hora:'15:00', est:'SoFi Stadium, Los Ángeles'},
+  {r:'Cuartos', a:'Noruega', b:'Inglaterra', dia:'SÁB 11', hora:'17:00', est:'Hard Rock Stadium, Miami'},
+  {r:'Cuartos', a:'Argentina', b:'Suiza', dia:'SÁB 11', hora:'21:00', est:'Arrowhead Stadium, Kansas City'},
+  {r:'Semifinal', a:'Ganador Fra/Mar', b:'Ganador Esp/Bel', dia:'MAR 14', hora:'', est:'AT&T Stadium, Dallas'},
+  {r:'Semifinal', a:'Ganador Nor/Ing', b:'Ganador Arg/Sui', dia:'MIÉ 15', hora:'', est:'Mercedes-Benz Stadium, Atlanta'},
+  {r:'3er puesto', a:'Perdedores de semis', b:'', dia:'SÁB 18', hora:'', est:'Hard Rock Stadium, Miami'},
+  {r:'FINAL', a:'Ganadores de semis', b:'', dia:'DOM 19', hora:'', est:'MetLife Stadium, Nueva York/NJ'}
+];
+function pintarPartidos(lista, nota){
+  $('listaPartidos').innerHTML = lista.map(p=>`
+    <div class="partido">
+      <div class="cuando"><div class="d">${p.dia}</div><div class="h">${p.hora||'·'}</div></div>
+      <div class="eq">
+        <div class="vs">${p.a}${p.b?' · '+p.b:''}</div>
+        <div class="info">${p.est}</div>
+      </div>
+      <span class="ronda">${p.r}</span>
+    </div>`).join('');
+  $('mundialNota').textContent = nota||'';
+}
+const traducirRonda = r => ({'Round of 32':'16avos','Round of 16':'Octavos','Quarter-final':'Cuartos','Quarter-finals':'Cuartos',
+  'Semi-final':'Semifinal','Semi-finals':'Semifinal','3rd Place':'3er puesto','Third Place':'3er puesto','Final':'FINAL'}[r]||r||'Mundial');
+async function cargarMundial(){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const dias=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+  for(const key of ['123','3']){
+    for(const ep of [`eventsnextleague.php?id=4429`,`eventsseason.php?id=4429&s=2026`]){
+      try{
+        const url = `https://www.thesportsdb.com/api/v1/json/${key}/${ep}`;
+        let txt;
+        try{ txt = await fetchTexto(url, true); }catch(e){ continue; }
+        const data = JSON.parse(txt);
+        const evs = (data.events||[])
+          .filter(e => e.dateEvent && new Date(e.dateEvent+'T23:59:59') >= hoy && e.strHomeTeam && e.strAwayTeam)
+          .sort((a,b)=>(a.dateEvent+(a.strTime||'')).localeCompare(b.dateEvent+(b.strTime||'')))
+          .slice(0,8);
+        if(evs.length){
+          const lista = evs.map(e=>{
+            const dt = new Date(e.dateEvent+'T'+((e.strTime&&e.strTime!=='00:00:00')?e.strTime:'16:00:00')+'Z');
+            return {
+              r: traducirRonda(e.strRound==null||e.strRound==='0'?e.strStage:e.strRound),
+              a: e.strHomeTeam, b: e.strAwayTeam,
+              dia: dias[dt.getDay()]+' '+new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',day:'numeric'}).format(dt),
+              hora: (e.strTime&&e.strTime!=='00:00:00')?new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit'}).format(dt):'',
+              est: e.strVenue||''
+            };
+          });
+          pintarPartidos(lista, 'Datos en vivo · TheSportsDB · hora de Chile');
+          return true;
+        }
+      }catch(e){}
+    }
+  }
+  // Respaldo: fixture real vigente
+  pintarPartidos(FIXTURE_ACTUAL, 'Fixture oficial de la fase final · horas de Chile · cruces al 08-07-2026');
+  return true;
+}
+
+/* ---------- Orquestación ---------- */
+async function actualizarTodo(){
+  reloj();
+  $('estado').textContent='Actualizando…';
+  const r = await Promise.all([cargarIndicadores(), cargarClima(), cargarNoticias(), cargarMundial()]);
+  $('estado').textContent = (r[0]&&r[1]&&r[2])
+    ? 'Actualizado · ' + new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})
+    : 'Actualizado con datos parciales · ' + new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+}
+$('refrescar').addEventListener('click', actualizarTodo);
+setInterval(reloj, 30000);
+setInterval(actualizarTodo, 30*60*1000);
+
+NOMBRE = leerNombre();
+if(!NOMBRE) pedirNombre();
+actualizarTodo();
+</script>
+</body>
+</html>
